@@ -1,4 +1,5 @@
 #!/bin/bash
+# Quick configure script to setup a virtual network space
 
 # Create the namespace
 ip netns add vpn-ns
@@ -27,5 +28,5 @@ iptables -A FORWARD -o veth0 -j ACCEPT
 # Set default route in the namespace
 ip netns exec vpn-ns ip route add default via 192.168.100.1
 
-# Optional: Add DNS to the namespace
+# Add DNS to the namespace (optional)
 ip netns exec vpn-ns bash -c "echo 'nameserver 8.8.8.8' > /etc/resolv.conf"
