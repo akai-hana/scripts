@@ -28,5 +28,13 @@ iptables -A FORWARD -o veth0 -j ACCEPT
 # Set default route in the namespace
 ip netns exec vpn-ns ip route add default via 192.168.100.1
 
-# Add DNS to the namespace (optional)
-ip netns exec vpn-ns bash -c "echo 'nameserver 8.8.8.8' > /etc/resolv.conf"
+# Add DNS to the namespace (optional).
+# ip-netns(8) bind-mounts files from /etc/netns/<name>/ over /etc/<file>
+# inside the namespace, so write there. Writing /etc/resolv.conf directly
+# would modify the HOST resolver because a network namespace does not
+# isolate the filesystem.
+mkdir -p /etc/netns/vpn-ns
+cat > /etc/netns/vpn-ns/resolv.conf <<'EOF'
+nameserver 8.8.8.8
+nameserver 1.1.1.1
+EOF
