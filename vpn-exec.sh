@@ -15,10 +15,13 @@ if [ "$(id -u)" -eq 0 ]; then
 fi
 
 target_user=$(id -un)
+target_group=$(id -gn)
+target_groups=$(id -G | tr ' ' ',')
+cwd=$(pwd)
 
-exec doas ip netns exec vpn-ns su -m -s /bin/sh "$target_user" -c '
-    export PATH=$0 SHELL=$1
-    [ -n "$2" ] && export XAUTHORITY=$2
-    shift 2
-    exec "$@"
-' -- "$PATH" "${SHELL:-/bin/sh}" "${XAUTHORITY:-}" "$@"
+exec doas ip netns exec vpn-ns \
+    chroot -u "$target_user" -g "$target_group" -G "$target_groups" / \
+    /bin/sh -c '
+        cd "$0" || exit 1
+        exec "$@"
+    ' "$cwd" "$@"

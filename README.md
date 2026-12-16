@@ -6,8 +6,10 @@ PENDING: move cruft to deprecated
 
 - `vpn-exec.sh` / `vpn-run.sh` run a command inside the `vpn-ns` network
   namespace **as your user**. They enter the namespace with `doas`, then use
-  `su` to drop back to the invoking account so supplementary groups (including
-  `wheel`) and the interactive `PATH`/`XAUTHORITY` survive.
+  `chroot -u/-g/-G` (root `/`) to drop back to the invoking account with its
+  supplementary groups (including `wheel`). Unlike `su`, this does not start a
+  new session or detach the controlling terminal, so TUIs such as `opencode`
+  still receive `SIGWINCH` and resize/reset their display correctly.
 - `vpn-root.sh` runs a command inside the namespace as root.
 
 Use the user wrappers for desktop applications such as `opencode`, editors,
