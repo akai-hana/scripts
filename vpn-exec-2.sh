@@ -2,9 +2,11 @@
 # Run a command inside the vpn-ns-2 network namespace as the desktop user.
 #
 # Same implementation and reasoning as vpn-run.sh: this is the default wrapper
-# for desktop applications.  Use vpn-root.sh only when the command genuinely
+# for desktop applications. Use vpn-root.sh only when the command genuinely
 # needs root; root-run desktop tools leave root-owned files in $HOME.
 set -eu
+
+NS=vpn-ns-2
 
 [ "$#" -gt 0 ] || { echo "usage: $0 command [args...]" >&2; exit 2; }
 
@@ -19,7 +21,9 @@ target_group=$(id -gn)
 target_groups=$(id -G | tr ' ' ',')
 cwd=$(pwd)
 
-exec doas ip netns exec vpn-ns-2 \
+# Enter the namespace as root, drop back to the desktop user, restore the
+# working directory, then run the command.
+exec doas ip netns exec "$NS" \
     chroot -u "$target_user" -g "$target_group" -G "$target_groups" / \
     /bin/sh -c '
         cd "$0" || exit 1
